@@ -1,6 +1,6 @@
 # AIDOKE 爱杜可官网｜开发与验收方案
 
-目标仓库 [2975722324-sys/onetwo](https://github.com/2975722324-sys/onetwo) 根目录。规划基线为 AIDOKE-V8.zip，未核对远端版本。GPT 负责方案、双语内容审核、代码与视觉验收。Claude Code 负责实现、测试、提交和返工。合并与上线由项目负责人决定。
+目标仓库 [2975722324-sys/onetwo](https://github.com/2975722324-sys/onetwo) 根目录。规划基线为 AIDOKE-V8.zip，未核对远端版本。GPT 负责方案、双语内容审核、代码与视觉验收。WorkBuddy 负责实现、测试、提交和返工。合并与上线由项目负责人决定。
 
 ## 01 开工检查
 
@@ -199,19 +199,13 @@ P1 先确定共享接口，合并后 P2–P4 可分别开分支并行。仅 P1 �
 - GPT 审核指令：只读本次差异、关联上下文和截图。按阻断、重要、建议排序，每条写文件与行号、复现、影响、最小修改和复测条件。未见截图不判断视觉通过。输出可直接交编码 AI 的修复清单，禁止代写实现。
 - 编码 AI 在原分支逐项修复，返回问题编号与新 SHA。复审只核新增差异及受影响路径。若合并后回归，通过 revert 对应合并提交开回滚 PR，保留历史。负责人确认后再部署。
 
-## 07 客户端连接
+## 07 WorkBuddy 接入与首次任务
 
-Windows 可用 winget install Anthropic.ClaudeCode 安装。进入已克隆的 onetwo 目录，运行 claude 完成账号登录。仅本机配置远程 GitHub MCP。令牌限本仓库，按需给予 Contents 和 Pull requests 读写权限，不提交令牌或粘贴到聊天中。下例假定本机已安全设置 GITHUB_PAT 环境变量，使用 PowerShell 单引号保留变量引用。
-
-```powershell
-claude mcp add --transport http --scope local github https://api.githubcopilot.com/mcp/ --header 'Authorization: Bearer ${GITHUB_PAT}'
-claude mcp list
-claude
-```
-
-会话内运行 /mcp 检查状态，先只读仓库名、默认分支和本文件首行。读取失败时检查变量是否在启动客户端的同一环境中、授权范围及组织审批。MCP 连接不会自动监听评论。需要 @claude 时由管理员另行配置 /install-github-app，检查工作流权限和计费后再启用。初期建议本地按任务启动，减少重复调用。
-
-[Claude Code 安装](https://code.claude.com/docs/en/quickstart) · [MCP](https://code.claude.com/docs/en/mcp) · [GitHub Actions](https://code.claude.com/docs/en/github-actions)
+1. 从 https://www.workbuddy.cn/ 获取桌面版并登录。ChatGPT 的 GitHub 授权不会自动转给本地客户端。配置入口见 [WorkBuddy MCP 指南](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/MCP-Guide)。
+2. 在插件 → MCP 服务器 → 配置 MCP 中检查 GitHub 服务。若版本支持远程 HTTP 与 OAuth，可使用 [GitHub 官方服务](https://github.com/github/github-mcp-server) https://api.githubcopilot.com/mcp/ 并在授权页选择目标仓库。若不支持，请使用本机登录的 GitHub CLI 配合 Git，不必阻塞本地开发。禁止把令牌放进仓库、提示词或截图。
+3. 首次只读测试：确认 2975722324-sys/onetwo、默认分支 main、根目录 PROJECT_PLAN.md 的标题，检查 index.html、site.js、style.css 和 logo.webp 是否存在。不要打印密钥或私有配置。
+4. 若缺 V8 基线，从工作目录旁的 AIDOKE-V8.zip 读取，在独立分支 chore/aidoke-v8 上只导入静态网站文件，不提交压缩包，不覆盖方案。先检查文件列表、外链及敏感信息，运行基准测试，发起独立草稿 PR。基线合并后再做 P1，避免混淆原有代码和新改动。
+5. 将 PR 链接交给 GPT 只读审核。WorkBuddy 依照审核清单在原分支修订。未配置自动化时由用户启动每轮任务。
 
 ## 附录｜V8 中英文文案对照
 
