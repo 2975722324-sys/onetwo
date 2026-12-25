@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIDOKE 爱杜可｜首页 V4.0 视觉测试</title>
+<style>
+  :root {
+    --paper: #FFFFFF;
+    --blue: #48ABDB;
+    --ink: #2B2B2B;
+    --ink-80: rgba(43,43,43,0.80);
+    --ink-25: rgba(43,43,43,0.25);
+    --ink-16: rgba(43,43,43,0.16);
+    --ink-6: rgba(43,43,43,0.06);
+    --blue-4: rgba(72,171,219,0.04);
+    --blue-10: rgba(72,171,219,0.10);
+    --nav-h: 80px;
+    --container: min(88.88vw, 1440px);
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .latin { font-family: "Plus Jakarta Sans", Arial, sans-serif; }
+  a { color: var(--ink); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .container { width: var(--container); margin: 0 auto; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  /* 导航：覆盖首屏，滚动收起，悬停/焦点优先 */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+    height: var(--nav-h);
+    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0) 100%);
+    border-bottom: 1px solid transparent;
+    transition: height 300ms var(--ease), background 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+  }
+  .header__inner {
+    width: var(--container);
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { text-decoration: none; display: inline-flex; align-items: center; height: 44px; }
+  .brand__inner { display: inline-flex; align-items: baseline; gap: 10px; transition: transform 300ms var(--ease); }
+  .brand__word {
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    font-size: 20px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink);
+  }
+  .brand__note { font-size: 14px; color: var(--ink-80); font-weight: 400; }
+  .primary-nav { display: flex; align-items: center; gap: 28px; }
+  .primary-nav a {
+    position: relative;
+    font-size: 15px; line-height: 24px; font-weight: 500; text-decoration: none;
+    padding: 8px 0;
+  }
+  .primary-nav a::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -8px; height: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 220ms var(--ease);
+  }
+  .primary-nav a[aria-current="page"] { font-weight: 700; }
+  .primary-nav a[aria-current="page"]::after,
+  .primary-nav a:hover::after { transform: scaleX(1); }
+  .header__actions { display: flex; align-items: center; gap: 20px; }
+  .lang-switch { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 24px; }
+  .lang-switch a { text-decoration: none; font-weight: 500; }
+  .lang-switch [aria-current="true"] { font-weight: 700; }
+  .lang-switch .sep { color: var(--ink-80); }
+  .menu-toggle {
+    display: none; width: 44px; height: 44px;
+    border: 1px solid var(--ink); border-radius: 4px;
+    background: rgba(255,255,255,0.92); cursor: pointer;
+    align-items: center; justify-content: center;
+  }
+  .menu-toggle__icon { display: block; width: 18px; }
+  .menu-toggle__icon span { display: block; height: 1.5px; background: var(--ink); margin: 4px 0; }
+
+  /* 滚动 >64px：桌面收至 64px，白 90% 叠浅蓝，投影墨灰 6% / 6px / 24px */
+  .site-header.is-scrolled {
+    height: 64px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(72,171,219,0.10) 100%);
+    box-shadow: 0 6px 24px rgba(43,43,43,0.06);
+    border-bottom-color: rgba(43,43,43,0.06);
+  }
+  .site-header.is-scrolled .brand__inner { transform: scale(0.9); transform-origin: left center; }
+
+  /* 鼠标或焦点进入：白底 92%、模糊 16px；优先级高于滚动状态 */
+  .site-header.is-hover,
+  .site-header.is-menu {
+    background: rgba(255,255,255,0.92);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-bottom-color: rgba(43,43,43,0.06);
+  }
+  .site-header.is-menu { backdrop-filter: none; -webkit-backdrop-filter: none; background: #FFFFFF; }
+
+  .mobile-menu {
+    position: fixed;
+    top: 60px; left: 0; right: 0;
+    z-index: 39;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--ink-16);
+    box-shadow: 0 6px 24px rgba(43,43,43,0.06);
+    padding: 8px 20px 20px;
+  }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu a {
+    display: flex; align-items: center; min-height: 52px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    border-bottom: 1px solid var(--ink-16);
+  }
+  .mobile-menu li:last-child a { border-bottom: 0; }
+
+  /* 按钮与文字链接：200ms 反馈，箭头平移 3px，宽度不变 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: space-between;
+    gap: 24px; height: 48px; padding: 0 24px;
+    background: var(--blue); color: var(--ink);
+    border: 1px solid var(--ink); border-radius: 4px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    transition: background 200ms var(--ease), color 200ms var(--ease);
+  }
+  .btn svg, .text-link svg { width: 20px; height: 20px; transition: transform 200ms var(--ease); }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn:hover svg, .text-link:hover svg { transform: translateX(3px); }
+  .text-link {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    border-bottom: 1px solid var(--ink); padding-bottom: 6px;
+  }
+
+  .screen__title {
+    font-family: "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 500; line-height: 1.25; letter-spacing: 0; margin: 0 0 16px;
+  }
+  .screen__lead { font-size: 20px; line-height: 1.65; margin: 0; max-width: 34em; }
+  .btn-wrap { margin-top: 24px; }
+
+  /* 每段最多一个主要入场动作，首次进入约 20% 执行一次 */
+  .enter { opacity: 0; transform: translateY(12px); }
+  .enter.in { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+  .enter.scale { opacity: 1; transform: scale(0.96); }
+  .enter.scale.in { transform: none; transition: transform 850ms var(--ease); }
+  .enter.reveal { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
+  .enter.reveal.in { clip-path: inset(0 0 0 0); transition: clip-path 650ms var(--ease); }
+
+  /* H01 全幅 100svh */
+  .h01 {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 62%, var(--blue-4) 100%);
+  }
+  .h01__media { position: absolute; inset: 0; z-index: 0; }
+  .h01__media img { object-position: 62% 42%; }
+  .h01__media::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(43,43,43,0.16) 0%, rgba(43,43,43,0) 26%, rgba(255,255,255,0.68) 78%, var(--blue-4) 100%);
+    pointer-events: none;
+  }
+  .h01__inner { position: relative; z-index: 2; padding-bottom: 17svh; }
+  .h01 .screen__title { font-size: 56px; max-width: 12em; }
+  .h01 .screen__lead { font-size: 20px; max-width: 28em; }
+
+  /* H02 中轴产品 90-100svh */
+  .h02 {
+    min-height: 94svh;
+    background: linear-gradient(180deg, var(--blue-4) 0%, var(--blue-10) 50%, var(--blue-4) 100%);
+    display: flex; align-items: center;
+    padding: 96px 0;
+    text-align: center;
+  }
+  .h02 .container { display: flex; flex-direction: column; align-items: center; }
+  .h02 .screen__title { font-size: 42px; }
+  .h02 .screen__lead { font-size: 18px; margin-bottom: 0; }
+  .h02__stage {
+    width: min(420px, 42vw);
+    height: min(46svh, 460px);
+    margin: 40px 0;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .h02__stage img { object-position: center 55%; }
+  .nowrap { white-space: nowrap; }
+
+  /* H03 不对称 60/40，左缘贴边，右文从第 9 栏起 */
+  .h03 {
+    min-height: 86svh;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    background: linear-gradient(180deg, var(--blue-4) 0%, #FFFFFF 100%);
+  }
+  .h03__media { grid-column: 1 / 8; min-height: 86svh; overflow: hidden; }
+  .h03__media img { object-position: center 50%; }
+  .h03__copy { grid-column: 9 / 13; display: flex; flex-direction: column; justify-content: center; padding: 64px 0; }
+  .h03 .screen__title { font-size: 40px; }
+  .h03 .screen__lead { font-size: 18px; }
+
+  /* H04 居中结论 + 底部浅蓝水面窄幅 */
+  .h04 {
+    min-height: 72svh;
+    display: flex; flex-direction: column;
+    background: #FFFFFF;
+  }
+  .h04__center {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 96px 24px 64px;
+  }
+  .h04 .screen__title { font-size: 28px; font-weight: 500; }
+  .h04 .screen__lead { font-size: 20px; max-width: 30em; }
+  .h04 .verdict-word {
+    font-size: 72px; line-height: 1.1; font-weight: 500; color: var(--ink);
+    display: inline-block; vertical-align: baseline; margin: 0 2px;
+  }
+  .h04__water { height: 18svh; min-height: 120px; overflow: hidden; }
+  .h04__water img { object-position: center 50%; }
+
+  /* H05 标题左上，数字主体，右下粉质微距 */
+  .h05 {
+    min-height: 86svh;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center;
+    padding: 96px 0;
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--blue-4) 100%);
+  }
+  .h05__media {
+    position: absolute; right: 0; bottom: 0;
+    width: 44%; height: 78%;
+    overflow: hidden;
+  }
+  .h05__media img { object-position: 58% 52%; }
+  .h05__copy { position: relative; z-index: 2; }
+  .h05 .screen__title { font-size: 40px; }
+  .h05 .screen__lead { font-size: 18px; max-width: 36em; }
+  .h05 .stat { display: block; margin: 12px 0; }
+  .h05 .stat__value {
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -0.03em;
+    display: inline-block; white-space: nowrap;
+  }
+  .h05 .stat__unit { font-size: 0.5em; font-weight: 500; margin-left: 0.08em; }
+
+  /* H06 上排 60:40 下排 40:60，扣 16px 间距净宽分配，同行等高 */
+  .h06 { padding: 96px 0 120px; background: #FFFFFF; }
+  .audience__grid { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .audience__row { display: grid; gap: 16px; }
+  .audience__row--a { grid-template-columns: 3fr 2fr; }
+  .audience__row--b { grid-template-columns: 2fr 3fr; }
+  .audience__card { margin: 0; }
+  .audience__media { height: clamp(300px, 38vw, 560px); overflow: hidden; }
+  .audience__media img { transition: transform 600ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .audience__card:hover .audience__media img { transform: scale(1.03); }
+  }
+  .audience__card figcaption { margin-top: 12px; }
+  .audience__name { font-size: 16px; line-height: 1.5; font-weight: 500; margin: 0; }
+  .h06 .text-link-wrap { margin-top: 48px; text-align: center; }
+
+  .site-footer { border-top: 1px solid var(--ink-16); padding: 40px 0; }
+  .footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 14px; }
+  .footer__link { text-decoration: underline; text-underline-offset: 3px; }
+  .footer__copy { margin: 0; color: var(--ink-80); }
+
+  /* 平板 768-1199 */
+  @media (max-width: 1199px) {
+    :root { --nav-h: 68px; --container: min(92vw, 1440px); }
+    .primary-nav { display: none; }
+    .menu-toggle { display: inline-flex; }
+    .h01 .screen__title { font-size: 44px; }
+    .h02 .screen__title { font-size: 36px; }
+    .h03 .screen__title, .h05 .screen__title { font-size: 34px; }
+    .h04 .screen__title { font-size: 24px; }
+    .h04 .verdict-word { font-size: 58px; }
+    .h05 .stat__value { font-size: 96px; }
+    .screen__lead { font-size: 18px; }
+    .h03__copy { grid-column: 8 / 13; padding: 48px 0; }
+    .h05__media { width: 52%; }
+  }
+
+  /* 手机 <=767 */
+  @media (max-width: 767px) {
+    :root { --nav-h: 60px; --container: calc(100% - 40px); }
+    .site-header.is-scrolled { height: 60px; }
+    .site-header.is-scrolled .brand__inner { transform: none; }
+    .brand__note { display: none; }
+    .brand__word { font-size: 18px; }
+    .header__actions { gap: 10px; }
+    .lang-switch { font-size: 16px; gap: 6px; }
+    .h01 { min-height: 100svh; }
+    .h01__media img { object-position: 62% 40%; }
+    .h01__inner { padding-bottom: 33svh; }
+    .h01 .screen__title { font-size: 34px; }
+    .h01 .screen__lead { font-size: 17px; }
+    .h02 { min-height: 90svh; padding: 88px 0 56px; }
+    .h02 .screen__title { font-size: 28px; }
+    .h02__stage { width: 65%; height: 38svh; margin: 28px 0; }
+    .h02 .screen__lead { font-size: 16px; }
+    .h03 { display: flex; flex-direction: column; min-height: 0; }
+    .h03__media { min-height: 0; aspect-ratio: 4 / 3; }
+    .h03__copy { padding: 40px 0; }
+    .h03 .screen__title, .h05 .screen__title { font-size: 28px; }
+    .h03 .screen__lead, .h05 .screen__lead { font-size: 16px; }
+    .h04 { min-height: 65svh; }
+    .h04__center { padding: 64px 0 40px; }
+    .h04 .screen__title { font-size: 20px; }
+    .h04 .screen__lead { font-size: 17px; }
+    .h04 .verdict-word { font-size: 44px; }
+    .h04__water { height: 15svh; min-height: 90px; }
+    .h05 { min-height: 80svh; display: flex; flex-direction: column; align-items: stretch; padding: 72px 0 0; }
+    .h05__copy { width: 100%; }
+    .h05 .stat__value { font-size: 72px; }
+    .h05__media { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-top: 32px; }
+    .h06 { padding: 64px 0 80px; }
+    .audience__row { display: flex; flex-direction: column; gap: 32px; }
+    .audience__media { height: auto; }
+    .audience__card:nth-child(1) .audience__media { aspect-ratio: 4 / 3; }
+    .audience__card:nth-child(2) .audience__media { aspect-ratio: 4 / 5; }
+    .audience__card:nth-child(3) .audience__media { aspect-ratio: 4 / 3; }
+    .audience__card:nth-child(4) .audience__media { aspect-ratio: 4 / 5; }
+    .footer__inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+  @media (max-width: 359px) {
+    :root { --container: calc(100% - 32px); }
+    .h01 .screen__title { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .enter { opacity: 1; transform: none; clip-path: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="site-header">
+  <div class="header__inner">
+    <a class="brand" href="index.html" aria-label="AIDOKE 爱杜可 首页">
+      <span class="brand__inner" aria-hidden="true">
+        <span class="brand__word">AIDOKE</span>
+        <span class="brand__note">LOGO-01 待提供</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label="主导航">
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="product.html">产品介绍</a>
+      <a href="lifestyle.html">品质生活</a>
+      <a href="origin.html">品质溯源</a>
+      <a href="about.html">关于我们</a>
+      <a href="shop.html">购买渠道</a>
+    </nav>
+
+    <div class="header__actions">
+      <div class="lang-switch" role="group" aria-label="语言切换">
+        <a href="?lang=en" lang="en" hreflang="en" title="英文版待中文定稿后提供">EN</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="?lang=zh" lang="zh-CN" aria-current="true">中文</a>
+      </div>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
+        <span class="menu-toggle__icon" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav aria-label="移动端主导航">
+    <ul>
+      <li><a href="index.html" aria-current="page">首页</a></li>
+      <li><a href="product.html">产品介绍</a></li>
+      <li><a href="lifestyle.html">品质生活</a></li>
+      <li><a href="origin.html">品质溯源</a></li>
+      <li><a href="about.html">关于我们</a></li>
+      <li><a href="shop.html">购买渠道</a></li>
+    </ul>
+  </nav>
+</div>
+
+<main id="main">
+
+  <!-- H01 品牌形象 -->
+  <section class="h01" id="h01" aria-labelledby="h01-title">
+    <div class="h01__media">
+      <img src="https://images.pexels.com/photos/4397248/pexels-photo-4397248.jpeg?auto=compress&cs=tinysrgb&w=2400"
+           data-local="assets/4397248.jpg"
+           data-fallback="https://images.pexels.com/photos/33674448/pexels-photo-33674448.jpeg?auto=compress&cs=tinysrgb&w=2400"
+           alt="晨光中的餐桌，双手捧着盛有牛奶与莓果的白色碗，旁边是一杯白色饮品"
+           onerror="imgFallback(this)" fetchpriority="high">
+    </div>
+    <div class="container h01__inner">
+      <div class="screen__copy enter">
+        <h1 class="screen__title" id="h01-title">纯净，从早餐开始</h1>
+        <p class="screen__lead">清晨的光落在餐桌上，你端起杯子，一天的营养从这一刻慢慢开始。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- H02 产品简介 -->
+  <section class="h02" id="h02" aria-labelledby="h02-title">
+    <div class="container">
+      <h2 class="screen__title" id="h02-title">爱杜可分离乳清蛋白粉</h2>
+      <div class="h02__stage enter scale">
+        <img src="https://images.pexels.com/photos/15772077/pexels-photo-15772077.jpeg?auto=compress&cs=tinysrgb&w=1920"
+             data-local="assets/15772077.jpg"
+             data-fallback="https://images.pexels.com/photos/7656756/pexels-photo-7656756.jpeg?auto=compress&cs=tinysrgb&w=1920"
+             alt="浅蓝白自然光台面上的无品牌透明容器，用于呈现光影与尺度，非爱杜可真罐"
+             onerror="imgFallback(this)" loading="lazy">
+      </div>
+      <p class="screen__lead">新西兰生产、灌装，原装进口；配料只有分离乳清蛋白粉，<span class="nowrap">含奶制品</span>。</p>
+      <div class="btn-wrap">
+        <a class="btn" href="product.html#overview">
+          <span>了解产品</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- H03 好冲泡 -->
+  <section class="h03" id="h03" aria-labelledby="h03-title">
+    <div class="h03__media">
+      <img src="https://images.pexels.com/photos/8054440/pexels-photo-8054440.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           data-local="assets/8054440.jpg"
+           data-fallback="https://images.pexels.com/photos/34054506/pexels-photo-34054506.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           alt="清水注入浅蓝色玻璃杯的近景，白底自然光"
+           onerror="imgFallback(this)" loading="lazy">
+    </div>
+    <div class="h03__copy">
+      <h2 class="screen__title enter" id="h03-title">先水，后粉 摇匀</h2>
+      <p class="screen__lead">先倒 150–300&nbsp;mL 不超过 40&nbsp;°C 的水，再加 2–3&nbsp;平勺，盖紧摇匀。</p>
+    </div>
+  </section>
+
+  <!-- H04 糖含量 -->
+  <section class="h04" id="h04" aria-labelledby="h04-title">
+    <div class="h04__center">
+      <h2 class="screen__title" id="h04-title">糖的检测结果</h2>
+      <p class="screen__lead">送检样品中，葡萄糖、果糖、蔗糖、乳糖、麦芽糖五项均<span class="verdict-word">未检出</span>。</p>
+    </div>
+    <div class="h04__water">
+      <img src="https://images.pexels.com/photos/17596760/pexels-photo-17596760.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           data-local="assets/17596760.jpg"
+           data-fallback="https://images.pexels.com/photos/4604409/pexels-photo-4604409.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           alt="浅蓝白色的清透水面与柔和波纹"
+           onerror="imgFallback(this)" loading="lazy">
+    </div>
+  </section>
+
+  <!-- H05 蛋白营养 -->
+  <section class="h05" id="h05" aria-labelledby="h05-title">
+    <div class="h05__copy">
+      <h2 class="screen__title" id="h05-title">蛋白营养，看这一项</h2>
+      <p class="screen__lead">每&nbsp;100&nbsp;g 粉含蛋白质
+        <span class="stat"><span class="stat__value enter reveal">92.0<span class="stat__unit">&nbsp;g</span></span></span>，数据取自营养成分表。
+      </p>
+    </div>
+    <div class="h05__media">
+      <img src="https://images.pexels.com/photos/6683043/pexels-photo-6683043.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           data-local="assets/6683043.jpg"
+           data-fallback="https://images.pexels.com/photos/7965958/pexels-photo-7965958.jpeg?auto=compress&cs=tinysrgb&w=1920"
+           alt="白色细粉盛在平勺中，白底留有粉末颗粒与勺痕"
+           onerror="imgFallback(this)" loading="lazy">
+    </div>
+  </section>
+
+  <!-- H06 适用人群 -->
+  <section class="h06" id="h06" aria-labelledby="h06-title">
+    <h2 class="sr-only" id="h06-title">适用人群</h2>
+    <div class="container">
+      <ul class="audience__grid">
+        <li class="audience__row audience__row--a">
+          <figure class="audience__card">
+            <div class="audience__media">
+              <img src="https://images.pexels.com/photos/33674448/pexels-photo-33674448.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                   data-local="assets/33674448.jpg"
+                   data-fallback="https://images.pexels.com/photos/4397248/pexels-photo-4397248.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                   alt="浅蓝桌布上的家庭早餐桌面与饮品"
+                   onerror="imgFallback(this)" loading="lazy">
+            </div>
+            <figcaption><h3 class="audience__name">餐桌日常</h3></figcaption>
+          </figure>
+          <figure class="audience__card">
+            <div class="audience__media">
+              <img src="https://images.pexels.com/photos/7901756/pexels-photo-7901756.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                   data-local="assets/7901756.jpg"
+                   data-fallback="https://images.pexels.com/photos/8528604/pexels-photo-8528604.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                   alt="女性在明亮窗边使用笔记本电脑，身旁放着白色杯子"
+                   onerror="imgFallback(this)" loading="lazy">
+            </div>
+            <figcaption><h3 class="audience__name">办公间隙</h3></figcaption>
+          </figure>
+        </li>
+        <li class="audience__row audience__row--b">
+          <figure class="audience__card">
+            <div class="audience__media">
+              <img src="https://images.pexels.com/photos/7880139/pexels-photo-7880139.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                   data-local="assets/7880139.jpg"
+                   data-fallback="https://images.pexels.com/photos/13849255/pexels-photo-13849255.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                   alt="女性在户外草地自然光下做轻度伸展"
+                   onerror="imgFallback(this)" loading="lazy">
+            </div>
+            <figcaption><h3 class="audience__name">轻运动后</h3></figcaption>
+          </figure>
+          <figure class="audience__card">
+            <div class="audience__media">
+              <img src="https://images.pexels.com/photos/4259138/pexels-photo-4259138.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                   data-local="assets/4259138.jpg"
+                   data-fallback="https://images.pexels.com/photos/11369071/pexels-photo-11369071.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                   alt="家人在明亮厨房一起准备早餐"
+                   onerror="imgFallback(this)" loading="lazy">
+            </div>
+            <figcaption><h3 class="audience__name">家庭时刻</h3></figcaption>
+          </figure>
+        </li>
+      </ul>
+
+      <div class="h06 text-link-wrap">
+        <a class="text-link" href="lifestyle.html">
+          <span>探索品质生活</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer__inner">
+    <span class="brand brand--footer" role="img" aria-label="AIDOKE 爱杜可">
+      <span class="brand__inner" aria-hidden="true">
+        <span class="brand__word">AIDOKE</span>
+        <span class="brand__note">LOGO-01 待提供</span>
+      </span>
+    </span>
+    <a class="footer__link" href="shop.html">购买渠道</a>
+    <p class="footer__copy">© 2026 AIDOKE 爱杜可</p>
+  </div>
+</footer>
+
+<script>
+  function imgFallback(img) {
+    if (img.dataset.step === 'local') {
+      img.dataset.step = 'fallback';
+      img.src = img.dataset.fallback;
+    } else if (img.dataset.step !== 'fallback') {
+      img.dataset.step = 'local';
+      img.src = img.dataset.local;
+    }
+  }
+  (function () {
+    'use strict';
+
+    var header = document.getElementById('site-header');
+    var toggle = document.getElementById('menu-toggle');
+    var menu = document.getElementById('mobile-menu');
+    var mqDesktop = window.matchMedia('(min-width: 1200px)');
+    var isOpen = false;
+
+    function setMenu(open, returnFocus) {
+      if (open === isOpen) return;
+      isOpen = open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      header.classList.toggle('is-menu', open);
+      if (open) {
+        menu.hidden = false;
+        var first = menu.querySelector('a');
+        if (first) first.focus();
+      } else {
+        menu.hidden = true;
+        if (returnFocus) toggle.focus();
+      }
+    }
+
+    if (toggle && menu) {
+      toggle.addEventListener('click', function () { setMenu(!isOpen, false); });
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a')) setMenu(false, false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen) setMenu(false, true);
+      });
+      var onChange = function () { if (mqDesktop.matches && isOpen) setMenu(false, false); };
+      if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', onChange);
+      else if (mqDesktop.addListener) mqDesktop.addListener(onChange);
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1200 && isOpen) setMenu(false, false);
+      });
+    }
+
+    // 悬停或焦点进入 > 滚动配色；鼠标与焦点均离开才恢复
+    var hovered = false, focused = false;
+    function syncHover() {
+      header.classList.toggle('is-hover', hovered || focused);
+    }
+    header.addEventListener('mouseenter', function () { hovered = true; syncHover(); });
+    header.addEventListener('mouseleave', function () { hovered = false; syncHover(); });
+    header.addEventListener('focusin', function () { focused = true; syncHover(); });
+    header.addEventListener('focusout', function (e) {
+      if (!header.contains(e.relatedTarget)) { focused = false; syncHover(); }
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        header.classList.toggle('is-scrolled', window.scrollY > 64);
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // 每段最多一个主要入场动作，首次进入约 20% 执行一次
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.enter');
+    if (reduced || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      items.forEach(function (el) { io.observe(el); });
+    }
+  })();
+</script>
+
+</body>
+</html>
